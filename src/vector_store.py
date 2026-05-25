@@ -4,12 +4,28 @@ from pathlib import Path
 
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
-from langchain_core.vectorstores import VectorStoreRetriever
+from langchain_core.retrievers import BaseRetriever
+from pydantic import Field
 
-from src.config import CHROMA_PERSIST_DIR, COLLECTION_NAME, DATA_DIR
+from src.config import (
+    CHROMA_PERSIST_DIR,
+    COLLECTION_NAME,
+    DATA_DIR,
+    RETRIEVAL_K,
+    RERANK_TOP_N,
+    USE_HYBRID,
+    USE_RERANKER,
+)
 from src.embeddings import get_embedding_model
+from src.hybrid_retriever import (
+    build_bm25_retriever,
+    hybrid_search,
+    load_bm25_retriever,
+    save_bm25_index,
+)
 from src.loader import load_documents
-from src.splitter import split_documents # 相当于：将文档分割成多个文本块
+from src.reranker import rerank
+from src.splitter import split_documents
 
 logger = logging.getLogger(__name__)
 
@@ -24,43 +40,77 @@ def get_vectorstore() -> Chroma:
     )
 
 
-def get_retriever(k: int = 3) -> VectorStoreRetriever:
-    return get_vectorstore().as_retriever(search_kwargs={"k": k})
+class PipelineRetriever(BaseRetriever):
+    k: int = Field(default=RETRIEVAL_K)
 
-# 解释：get_collection_count() 获取向量库中文档的个数
+    def _get_relevant_documents(self, query: str, *, run_manager=None) -> list[Document]:
+        return retrieve_documents(query, k=self.k)
+
+
+def get_retriever(k: int = RETRIEVAL_K) -> PipelineRetriever:
+    return PipelineRetriever(k=k)
+
+
 def get_collection_count() -> int:
-    persist_dir = Path(CHROMA_PERSIST_DIR) # 相当于：数据目录 ./chroma_db 有没有建过？
+    persist_dir = Path(CHROMA_PERSIST_DIR)
     if not persist_dir.exists():
         return 0
     try:
-        store = get_vectorstore() # 相当于：连上 Chroma，打开名为 rag_docs 的 collection（表）：
-        return store._collection.count() # 相当于：查询 rag_docs 表中有多少条记录   
+        store = get_vectorstore()
+        return store._collection.count()
     except Exception:
         return 0
 
-# 解释：ingest_documents() 将文档入库到 ChromaDB
+
+def retrieve_documents(
+    query: str,
+    k: int = RETRIEVAL_K,
+    *,
+    use_hybrid: bool | None = None,
+    use_reranker: bool | None = None,
+) -> list[Document]:
+    if get_collection_count() == 0:
+        logger.warning("向量库为空，请先运行 steps/step3_ingest_docs.py")
+        return []
+
+    hybrid_enabled = USE_HYBRID if use_hybrid is None else use_hybrid
+    reranker_enabled = USE_RERANKER if use_reranker is None else use_reranker
+
+    recall_k = max(RERANK_TOP_N, k) if reranker_enabled else k
+    store = get_vectorstore()
+    vector_results = store.similarity_search(query, k=recall_k)
+
+    if hybrid_enabled:
+        bm25_retriever = load_bm25_retriever()
+        if bm25_retriever is None:
+            logger.warning("BM25 索引不存在，回退到纯向量检索。请重新运行 step3 入库。")
+        else:
+            vector_results = hybrid_search(query, vector_results, bm25_retriever, top_k=recall_k)
+
+    if reranker_enabled and vector_results:
+        return rerank(query, vector_results, top_n=k)
+    return vector_results[:k]
+
+
 def ingest_documents(data_dir: Path | str = DATA_DIR) -> int:
-    persist_dir = Path(CHROMA_PERSIST_DIR) # 相当于：数据目录 ./chroma_db 有没有建过？
+    persist_dir = Path(CHROMA_PERSIST_DIR)
     if persist_dir.exists():
         shutil.rmtree(persist_dir)
     persist_dir.mkdir(parents=True, exist_ok=True)
 
-    documents = load_documents(data_dir) # 相当于：读取 data/ 目录下的所有文档
-    chunks = split_documents(documents) # 相当于：将文档分割成多个文本块
+    documents = load_documents(data_dir)
+    chunks = split_documents(documents)
     logger.info("共生成 %d 个文本块", len(chunks))
-    # 相当于：将文本块写入到 ChromaDB 中
+
     Chroma.from_documents(
         documents=chunks,
         embedding=get_embedding_model(),
         persist_directory=str(persist_dir),
         collection_name=COLLECTION_NAME,
     )
+    save_bm25_index(chunks)
     return len(chunks)
 
 
 def search_documents(query: str, k: int = 3) -> list[Document]:
-    # 解释：get_collection_count() 获取向量库中文档的个数
-    if get_collection_count() == 0:
-        logger.warning("向量库为空，请先运行 steps/step3_ingest_docs.py")
-        return []
-    return get_vectorstore().similarity_search(query, k=k)
+    return retrieve_documents(query, k=k)

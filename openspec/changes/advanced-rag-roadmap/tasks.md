@@ -1,23 +1,23 @@
 ## 1. Configuration & Dependencies
 
-- [ ] 1.1 Add `rank_bm25` to `requirements.txt`
-- [ ] 1.2 Extend `src/config.py` with `USE_RERANKER`, `RERANK_TOP_N`, `USE_HYBRID`, `USE_MULTI_QUERY`, `USE_HYDE`, `INCREMENTAL_INGEST`, `RERANKER_MODEL`
-- [ ] 1.3 Update `.env.example` with new configuration variables and defaults
-- [ ] 1.4 Update `.gitignore` to exclude `chroma_db/bm25_index.json` and `chroma_db/ingest_manifest.json` if needed
+- [x] 1.1 Add `rank_bm25` to `requirements.txt`
+- [x] 1.2 Extend `src/config.py` with `USE_RERANKER`, `RERANK_TOP_N`, `USE_HYBRID`, `USE_MULTI_QUERY`, `USE_HYDE`, `INCREMENTAL_INGEST`, `RERANKER_MODEL`
+- [x] 1.3 Update `.env.example` with new configuration variables and defaults
+- [x] 1.4 Update `.gitignore` to exclude `chroma_db/bm25_index.json` and `chroma_db/ingest_manifest.json` if needed
 
 ## 2. Phase 1 — Reranker Retrieval
 
-- [ ] 2.1 Implement `src/reranker.py` — load Qwen3-Reranker-0.6B CrossEncoder, expose `rerank(query, documents, top_n)` function
-- [ ] 2.2 Update `src/vector_store.py` — add `retrieve_with_rerank(query, k)` that recalls `RERANK_TOP_N` then reranks
-- [ ] 2.3 Update `src/rag_chain.py` — integrate reranker into retrieval path when `USE_RERANKER=true`
-- [ ] 2.4 Create `steps/step6_test_reranker.py` — compare top-k results with and without reranking
+- [x] 2.1 Implement `src/reranker.py` — load Qwen3-Reranker-0.6B CrossEncoder, expose `rerank(query, documents, top_n)` function
+- [x] 2.2 Update `src/vector_store.py` — add `retrieve_with_rerank(query, k)` that recalls `RERANK_TOP_N` then reranks
+- [x] 2.3 Update `src/rag_chain.py` — integrate reranker into retrieval path when `USE_RERANKER=true`
+- [x] 2.4 Create `steps/step6_test_reranker.py` — compare top-k results with and without reranking
 
 ## 3. Phase 1 — Hybrid Retrieval
 
-- [ ] 3.1 Implement `src/hybrid_retriever.py` — BM25Retriever + vector retriever via EnsembleRetriever
-- [ ] 3.2 Add BM25 index build/load/save logic in `src/vector_store.py`, persist to `chroma_db/bm25_index.json`
-- [ ] 3.3 Update `get_retriever()` to return hybrid retriever when `USE_HYBRID=true`
-- [ ] 3.4 Create `steps/step7_test_hybrid.py` — compare vector-only vs hybrid for keyword-heavy query
+- [x] 3.1 Implement `src/hybrid_retriever.py` — BM25Retriever + vector retriever via EnsembleRetriever
+- [x] 3.2 Add BM25 index build/load/save logic in `src/vector_store.py`, persist to `chroma_db/bm25_index.json`
+- [x] 3.3 Update `get_retriever()` to return hybrid retriever when `USE_HYBRID=true`
+- [x] 3.4 Create `steps/step7_test_hybrid.py` — compare vector-only vs hybrid for keyword-heavy query
 
 ## 4. Phase 2 — RAG Evaluation
 

@@ -1,0 +1,31 @@
+RAG 项目常见问题与排查
+
+Q1: pip 报 bad interpreter，路径指向 ai-agent-demo2？
+A: .venv 是从其他项目复制的。删除 .venv，执行 python3 -m venv .venv 重建，再 pip install -r requirements.txt。
+
+Q2: Step 2 或 Step 3 下载模型很慢？
+A: 在 .env 设置 HF_ENDPOINT=https://hf-mirror.com。Embedding 模型一般可从镜像下载。
+
+Q3: Reranker 模型加载失败？
+A: Qwen3-Reranker-0.6B 可能未同步到 hf-mirror。程序会自动尝试直连 huggingface.co。若仍失败，设 USE_RERANKER=false 跳过精排。
+
+Q4: 粗召回和精排结果一样？
+A: 通常因为 chunk 总数太少（例如只有 2 块），或向量检索已经排对了。往 data/ 添加更多文档后重新入库，再用 step6 对比。
+
+Q5: 混合检索报 BM25 索引不存在？
+A: 重新运行 python steps/step3_ingest_docs.py，确认 chroma_db/bm25_index.json 已生成。
+
+Q6: 向量库为空？
+A: 先运行 step3 入库。main.py 启动时会检测并提示。
+
+Q7: DeepSeek API 报错？
+A: 检查 DEEPSEEK_API_KEY 或 DEEPSEEK_AUTH_TOKEN 是否配置。先运行 step1 验证连通性。
+
+Q8: PyPDF 解析 PDF 效果差？
+A: 学习阶段建议用 TXT 或 Markdown。复杂 PDF 可后续引入 unstructured 库。
+
+Q9: 如何添加自己的文档？
+A: 将文件放入 data/ 目录，支持 .txt .md .pdf .docx，然后 python steps/step3_ingest_docs.py。
+
+Q10: RETRIEVAL_K 和 RERANK_TOP_N 区别？
+A: RERANK_TOP_N 是粗召回数量（默认 20），RETRIEVAL_K 是最终送入 LLM 的数量（默认 3）。仅 USE_RERANKER=true 时 RERANK_TOP_N 生效。

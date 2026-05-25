@@ -12,7 +12,7 @@ from src.config import (
     RETRIEVAL_K,
     require_deepseek_key,
 )
-from src.vector_store import get_retriever
+from src.vector_store import get_retriever, retrieve_documents
 
 RAG_PROMPT = ChatPromptTemplate.from_messages(
     [
@@ -70,8 +70,7 @@ def build_rag_chain():
 
 
 def query(question: str) -> RAGResult:
-    retriever = get_retriever(k=RETRIEVAL_K)
-    sources = retriever.invoke(question)
+    sources = retrieve_documents(question, k=RETRIEVAL_K)
     chain = build_rag_chain()
     answer = chain.invoke(question)
     return RAGResult(answer=answer, sources=sources)
