@@ -1,0 +1,22 @@
+RAG 学习示例文档
+
+什么是 RAG？
+RAG（Retrieval-Augmented Generation，检索增强生成）是一种将信息检索与大语言模型结合的技术。
+它的核心思路是：先从知识库中检索与用户问题相关的文档片段，再将这些片段作为上下文交给 LLM 生成答案。
+
+RAG 的主要步骤：
+1. 文档加载：读取 PDF、TXT、DOCX 等格式的文档。
+2. 文本分块：将长文档切分为较小的 chunk，便于向量化和检索。
+3. 向量化：使用 Embedding 模型将文本转为向量。
+4. 存储：将向量存入向量数据库（如 ChromaDB）。
+5. 检索：用户提问时，将问题向量化并在数据库中查找最相似的 chunk。
+6. 生成：将检索到的 chunk 作为上下文，调用 LLM 生成最终答案。
+
+本项目技术栈：
+- LLM：DeepSeek API（云端，OpenAI 兼容接口）
+- Embedding：Qwen3-Embedding-0.6B（本地运行，中文友好）
+- 向量库：ChromaDB（本地持久化，无需独立服务）
+- 框架：LangChain LCEL
+
+学习建议：
+按 steps/ 目录下的 step1 到 step5 顺序运行，每步验证一个环节，最后运行 python -m src.main 进入交互式问答。

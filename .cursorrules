@@ -1,0 +1,19 @@
+# 项目概述
+这是一个基于 LangChain 的 RAG 问答学习项目。
+架构说明：
+- 使用 DeepSeek API 作为云端 LLM（输出答案）
+- 使用 Qwen3-Embedding-0.6B 作为本地嵌入模型（向量化文本）
+- 使用 ChromaDB 作为本地向量数据库（持久化知识库）
+- 核心流程：文档加载 → 文本分割 → 嵌入向量化 → ChromaDB 存储 → 用户查询 → 检索 → DeepSeek 生成
+
+# 技术约束
+- Python 版本 >= 3.10
+- LangChain 版本 >= 0.3.0（使用 LCEL 新语法，避免旧版 LLMChain / RetrievalQA）
+- 嵌入模型使用 sentence-transformers 加载
+- API Key 通过 .env 或 shell 环境变量管理，代码中严禁硬编码
+- 支持 DEEPSEEK_API_KEY 或 DEEPSEEK_AUTH_TOKEN 两种变量名
+
+# 编码规范
+- 使用 type hints 标注函数参数和返回值
+- 异常处理必须捕获具体的错误类型
+- 日志使用 logging 模块，支持 DEBUG 级别输出检索详情
