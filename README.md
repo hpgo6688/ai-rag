@@ -81,7 +81,33 @@ python steps/step4_test_retrieval.py
 
 # Step 5: 完整 RAG 问答
 python steps/step5_rag_qa.py
+
+# Step 6: Reranker 精排对比
+python steps/step6_test_reranker.py
+
+# Step 7: 混合检索对比
+python steps/step7_test_hybrid.py
+
+# Step 8: 检索评估（Recall@K）
+python steps/step8_run_eval.py
 ```
+
+## 检索评估（Phase 2）
+
+完成 Step 3 入库后，用评估集量化检索质量：
+
+```bash
+# 对比 Naive / Reranker / Hybrid 三种配置
+python steps/step8_run_eval.py
+
+# 或直接运行评估脚本
+python eval/run_eval.py --compare
+
+# 建立 baseline（纯向量）
+python eval/run_eval.py --no-reranker --no-hybrid --label "Naive"
+```
+
+评估集位于 `eval/questions.json`（12 条正样本 + 1 条负样本）。修改 Reranker、混合检索或 `RETRIEVAL_K` 后重新运行，对比 Recall@K 是否提升。
 
 ## 交互式问答
 
@@ -112,6 +138,9 @@ python steps/step3_ingest_docs.py
 │   ├── rag_chain.py       # RAG 链（LCEL）
 │   └── main.py            # 交互式入口
 ├── steps/                 # 分步学习脚本
+├── eval/                  # Phase 2 评估集与脚本
+│   ├── questions.json
+│   └── run_eval.py
 ├── chroma_db/             # 向量库（自动生成）
 └── requirements.txt
 ```

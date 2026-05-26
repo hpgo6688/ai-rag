@@ -1,6 +1,6 @@
 # Phase 2：RAG 评估体系
 
-> **状态：🚧 待实现** — 本文档描述规划中的操作方式，代码落地后 step 脚本即可按此执行。
+> **状态：✅ 已完成** — 评估集与 `eval/run_eval.py` 已落地，可按下列步骤运行。
 
 ## 目标
 
@@ -10,22 +10,22 @@
 
 ## 前置条件
 
-- [ ] 已完成 [Phase 0](./phase0-naive-rag.md)
-- [ ] 建议已完成 [Phase 1](./phase1-advanced-retrieval.md)（用于对比优化前后）
-- [ ] 已入库文档（`step3`）
+- [x] 已完成 [Phase 0](./phase0-naive-rag.md)
+- [x] 建议已完成 [Phase 1](./phase1-advanced-retrieval.md)（用于对比优化前后）
+- [x] 已入库文档（`step3`）
 
-## 规划中的目录结构
+## 目录结构
 
 ```
 eval/
-├── questions.json      # 评估问题集（≥10 条）
+├── questions.json      # 评估问题集（12 正样本 + 1 负样本）
 └── run_eval.py         # 评估脚本，输出 Recall@K
 
 steps/
-└── step8_run_eval.py   # 学习用 wrapper
+└── step8_run_eval.py   # 学习用 wrapper（默认 --compare）
 ```
 
-## 操作步骤（实现后）
+## 操作步骤
 
 ### 1. 准备评估集
 
@@ -112,12 +112,12 @@ Phase 2 优先实现 **Recall@K**，成本低、可快速迭代。
 
 每次改一个变量，记录 Recall@K 变化。
 
-## 验证清单（实现后）
+## 验证清单
 
-- [ ] `eval/questions.json` 至少 10 条
-- [ ] `step8` 能输出逐题 Recall@K
-- [ ] 能对比 Naive vs Reranker vs Hybrid 三种配置
-- [ ] 向量库为空时有明确错误提示
+- [x] `eval/questions.json` 至少 10 条
+- [x] `step8` 能输出逐题 Recall@K
+- [x] 能对比 Naive vs Reranker vs Hybrid 三种配置
+- [x] 向量库为空时有明确错误提示
 
 ## 下一步
 

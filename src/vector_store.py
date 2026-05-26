@@ -18,7 +18,7 @@ from src.config import (
 )
 from src.embeddings import get_embedding_model
 from src.hybrid_retriever import (
-    build_bm25_retriever,
+    clear_bm25_cache,
     hybrid_search,
     load_bm25_retriever,
     save_bm25_index,
@@ -29,15 +29,25 @@ from src.splitter import split_documents
 
 logger = logging.getLogger(__name__)
 
+_vectorstore: Chroma | None = None
+
 
 def get_vectorstore() -> Chroma:
-    persist_dir = Path(CHROMA_PERSIST_DIR)
-    persist_dir.mkdir(parents=True, exist_ok=True)
-    return Chroma(
-        collection_name=COLLECTION_NAME,
-        persist_directory=str(persist_dir),
-        embedding_function=get_embedding_model(),
-    )
+    global _vectorstore
+    if _vectorstore is None:
+        persist_dir = Path(CHROMA_PERSIST_DIR)
+        persist_dir.mkdir(parents=True, exist_ok=True)
+        _vectorstore = Chroma(
+            collection_name=COLLECTION_NAME,
+            persist_directory=str(persist_dir),
+            embedding_function=get_embedding_model(),
+        )
+    return _vectorstore
+
+
+def clear_vectorstore_cache() -> None:
+    global _vectorstore
+    _vectorstore = None
 
 
 class PipelineRetriever(BaseRetriever):
@@ -76,7 +86,12 @@ def retrieve_documents(
     hybrid_enabled = USE_HYBRID if use_hybrid is None else use_hybrid
     reranker_enabled = USE_RERANKER if use_reranker is None else use_reranker
 
-    recall_k = max(RERANK_TOP_N, k) if reranker_enabled else k
+    chunk_count = get_collection_count()
+    recall_k = k
+    if reranker_enabled:
+        recall_k = min(max(RERANK_TOP_N, k), chunk_count)
+    else:
+        recall_k = min(k, chunk_count)
     store = get_vectorstore()
     vector_results = store.similarity_search(query, k=recall_k)
 
@@ -93,10 +108,13 @@ def retrieve_documents(
 
 
 def ingest_documents(data_dir: Path | str = DATA_DIR) -> int:
+    global _vectorstore
     persist_dir = Path(CHROMA_PERSIST_DIR)
     if persist_dir.exists():
         shutil.rmtree(persist_dir)
     persist_dir.mkdir(parents=True, exist_ok=True)
+    _vectorstore = None
+    clear_bm25_cache()
 
     documents = load_documents(data_dir)
     chunks = split_documents(documents)

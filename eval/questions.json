@@ -1,0 +1,56 @@
+[
+  {
+    "question": "ChromaDB 有什么主要特点？",
+    "expected_sources": ["chromadb-guide.md"]
+  },
+  {
+    "question": "CHROMA_PERSIST_DIR 默认值是什么？",
+    "expected_sources": ["chromadb-guide.md"]
+  },
+  {
+    "question": "什么是 LCEL？",
+    "expected_sources": ["langchain-lcel.md"]
+  },
+  {
+    "question": "本项目的 RAG 链在哪个文件里实现？",
+    "expected_sources": ["langchain-lcel.md"]
+  },
+  {
+    "question": "DeepSeek API 有哪两种配置方式？",
+    "expected_sources": ["setup-guide.md"]
+  },
+  {
+    "question": "国内网络下载 Hugging Face 模型建议设置什么环境变量？",
+    "expected_sources": ["setup-guide.md"],
+    "expected_answer_contains": ["HF_ENDPOINT"]
+  },
+  {
+    "question": "pip 报 bad interpreter 指向其他项目路径怎么办？",
+    "expected_sources": ["faq-troubleshooting.txt"]
+  },
+  {
+    "question": "RERANK_TOP_N 和 RETRIEVAL_K 有什么区别？",
+    "expected_sources": ["faq-troubleshooting.txt"]
+  },
+  {
+    "question": "BM25 关键词索引保存在哪个文件？",
+    "expected_sources": ["faq-troubleshooting.txt", "retrieval-advanced.md", "chromadb-guide.md"]
+  },
+  {
+    "question": "Naive RAG 纯向量检索有哪两个常见问题？",
+    "expected_sources": ["retrieval-advanced.md"]
+  },
+  {
+    "question": "如何回退到 Phase 0 纯向量检索模式？",
+    "expected_sources": ["retrieval-advanced.md"]
+  },
+  {
+    "question": "本项目 Embedding 模型用的是什么？",
+    "expected_sources": ["sample.txt", "setup-guide.md"]
+  },
+  {
+    "question": "React 18 中 useEffect 的新用法是什么？",
+    "expected_sources": [],
+    "negative": true
+  }
+]

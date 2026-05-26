@@ -8,7 +8,7 @@
 |------|------|------|-----------|
 | Phase 0 | [Naive RAG 基础](./phase0-naive-rag.md) | ✅ 已完成 | step1 → step5 |
 | Phase 1 | [进阶检索（Reranker + 混合检索）](./phase1-advanced-retrieval.md)（含 [实际检索流水线](./phase1-advanced-retrieval.md#实际检索流水线)） | ✅ 已完成 | step6 → step7 |
-| Phase 2 | [RAG 评估体系](./phase2-evaluation.md) | 🚧 待实现 | step8 |
+| Phase 2 | [RAG 评估体系](./phase2-evaluation.md) | ✅ 已完成 | step8 |
 | Phase 3 | [增量入库与结构化分块](./phase3-ingestion-chunking.md) | 🚧 待实现 | step3（增强）、step9 |
 | Phase 4 | [查询改写与 Agent RAG](./phase4-query-agent.md) | 🚧 待实现 | step10 |
 

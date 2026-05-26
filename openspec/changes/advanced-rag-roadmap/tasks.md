@@ -21,10 +21,10 @@
 
 ## 4. Phase 2 — RAG Evaluation
 
-- [ ] 4.1 Create `eval/questions.json` with at least 10 evaluation entries based on `data/` documents
-- [ ] 4.2 Implement `eval/run_eval.py` — compute Recall@K per question and aggregate score
-- [ ] 4.3 Create `steps/step8_run_eval.py` — wrapper script calling eval runner with current config
-- [ ] 4.4 Add eval usage section to README (how to run baseline vs optimized comparison)
+- [x] 4.1 Create `eval/questions.json` with at least 10 evaluation entries based on `data/` documents
+- [x] 4.2 Implement `eval/run_eval.py` — compute Recall@K per question and aggregate score
+- [x] 4.3 Create `steps/step8_run_eval.py` — wrapper script calling eval runner with current config
+- [x] 4.4 Add eval usage section to README (how to run baseline vs optimized comparison)
 
 ## 5. Phase 3 — Incremental Ingestion
 

@@ -11,6 +11,12 @@ from src.config import BM25_INDEX_PATH
 logger = logging.getLogger(__name__)
 
 RRF_K = 60
+_bm25_retriever_cache: BM25Retriever | None = None
+
+
+def clear_bm25_cache() -> None:
+    global _bm25_retriever_cache
+    _bm25_retriever_cache = None
 
 
 def chinese_friendly_preprocess(text: str) -> list[str]:
@@ -40,6 +46,7 @@ def reciprocal_rank_fusion(
 
 
 def save_bm25_index(documents: list[Document], path: Path | None = None) -> None:
+    clear_bm25_cache()
     index_path = path or BM25_INDEX_PATH
     index_path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
@@ -73,10 +80,14 @@ def build_bm25_retriever(documents: list[Document]) -> BM25Retriever:
 
 
 def load_bm25_retriever(path: Path | None = None) -> BM25Retriever | None:
+    global _bm25_retriever_cache
+    if _bm25_retriever_cache is not None:
+        return _bm25_retriever_cache
     documents = load_bm25_documents(path)
     if not documents:
         return None
-    return build_bm25_retriever(documents)
+    _bm25_retriever_cache = build_bm25_retriever(documents)
+    return _bm25_retriever_cache
 
 
 def hybrid_search(
